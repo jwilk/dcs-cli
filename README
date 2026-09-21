@@ -37,9 +37,4 @@ Prerequisites
 
 * Python ≥ 3.6
 
-* websocket-client_
-
-.. _websocket-client:
-   https://pypi.org/project/websocket-client/
-
 .. vim:ft=rst ts=3 sts=3 sw=3 et

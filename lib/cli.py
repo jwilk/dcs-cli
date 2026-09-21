@@ -35,8 +35,6 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
-import websocket
-
 from lib import colors
 from lib import pager
 from lib import somber
@@ -150,22 +148,32 @@ def wget_json(query_id, s):
     data = json.loads(data)
     return data
 
+def wget_events(url):
+    url = urllib.parse.urljoin(f'https://{host}', url)
+    request = urllib.request.Request(url, headers=dict(Accept='text/event-stream'))
+    data = ''
+    try:
+        with url_opener.open(request) as fp:
+            for line in fp:
+                line = line.decode('UTF-8')
+                if line == '\n':
+                    yield data
+                    data = ''
+                match = re.match('data: ?(.*\n)', line)
+                if match:
+                    data += match.group(1)
+    except urllib.error.HTTPError as exc:
+        exc.msg += f' <{exc.url}>'
+        raise
+
 def send_query(options):
     query = options.query
     output = options.output
     output.print('Query: {t.bold}{q}{t.off}', q=query)
     sys.stdout.flush()
-    query = dict(Query=('q=' + urllib.parse.quote(query, safe='')))
-    query = json.dumps(query)
-    socket = websocket.WebSocket()
-    socket.connect(
-        f'wss://{host}/instantws',
-        header=[f'User-Agent: {user_agent}']
-    )
-    socket.send(query)
+    url = '/events/?q=' + urllib.parse.quote_plus(query)
     n_pages = None
-    while True:
-        msg = socket.recv()
+    for msg in wget_events(url):
         msg = json.loads(msg)
         tp = msg.get('Type', 'default')
         if tp == 'progress':
@@ -208,7 +216,6 @@ def send_query(options):
             continue
         else:
             raise NotImplementedError(msg)
-    socket.close()
 
 def xsplit(regexp, string):
     prev_end = 0
