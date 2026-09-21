@@ -132,11 +132,16 @@ def send_web_query(options):
         return
     webbrowser.open(url)
 
+url_opener = urllib.request.build_opener()
+url_opener.addheaders[:] = [
+    ('User-Agent', user_agent),
+]
+
 def wget_json(query_id, s):
     url = f'https://{host}/results/{query_id}/{s}.json'
-    request = urllib.request.Request(url, headers={'User-Agent': user_agent})
+    request = urllib.request.Request(url)
     try:
-        with urllib.request.urlopen(request) as fp:
+        with url_opener.open(request) as fp:
             data = fp.read()
     except urllib.error.HTTPError as exc:
         exc.msg += f' <{exc.url}>'
