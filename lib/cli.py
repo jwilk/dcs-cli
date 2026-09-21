@@ -124,7 +124,7 @@ def main():
 
 def send_web_query(options):
     url = (
-        'https://codesearch.debian.net/search?q=' +
+        f'https://{host}/search?q=' +
         urllib.parse.quote_plus(options.query)
     )
     if os.environ.get('BROWSER') == 'echo':
