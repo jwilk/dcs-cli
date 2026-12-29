@@ -63,6 +63,13 @@ def lsplit(pred, lst):
             lno += [item]
     return (lyes, lno)
 
+def auto_colors():
+    if os.environ.get('NO_COLOR'):
+        return somber
+    if sys.stdout.isatty():
+        return colors
+    return somber
+
 def xmain():
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.color = False
@@ -84,7 +91,9 @@ def xmain():
               c, c++, objc, objc++, perl, python, go, java, ruby, shell, vala, javascript, json
     ''')
     options = ap.parse_args()
-    if (options.color == 'always') or (options.color == 'auto' and sys.stdout.isatty()):
+    if options.color == 'auto':
+        options.output = auto_colors()
+    elif options.color == 'always':
         options.output = colors
     else:
         options.output = somber
