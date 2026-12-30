@@ -175,6 +175,10 @@ def wget_events(url):
         exc.msg += f' <{exc.url}>'
         raise
 
+def dcs_error(msg):
+    print('DCS error:', msg, file=sys.stderr)
+    sys.exit(1)
+
 def send_query(options):
     query = options.query
     output = options.output
@@ -215,11 +219,9 @@ def send_query(options):
             n_pages = msg['ResultPages']
         elif tp == 'error':
             if msg['ErrorType'] == 'invalidquery':
-                print('DCS error: invalid query', file=sys.stderr)
-                sys.exit(1)
+                dcs_error('invalid query')
             elif msg['ErrorType'] == 'backendunavailable':
-                print('DCS error: backend server is not available', file=sys.stderr)
-                sys.exit(1)
+                dcs_error('backend server is not available')
             raise NotImplementedError(msg)
         elif tp == 'default':
             continue
