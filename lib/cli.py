@@ -223,6 +223,8 @@ def send_query(options):
             elif msg['ErrorType'] == 'backendunavailable':
                 dcs_error('backend server is not available')
             raise NotImplementedError(msg)
+        elif tp == 'speedbump':
+            dcs_error('expensive query was stopped; see https://codesearch.debian.net/faq#speedbump')
         elif tp == 'default':
             continue
         else:
