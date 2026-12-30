@@ -264,6 +264,9 @@ def compile_query_regexp(regexp):
     try:
         return re.compile(regexp)
     except re.error:
+        # The server uses RE2 as the regexp engine,
+        # but all RE2 constructs are supported by Python.
+        # Oh well. Not a big deal.
         return re.compile(r'\Zx')  # never match anything
 
 def print_results(options, items):
