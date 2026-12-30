@@ -81,6 +81,7 @@ def xmain():
     ap.add_argument('--web-browser', '-W', action='store_true', help='spawn a web browser')
     ap.add_argument('--print-url', '-p', action='store_true', help='print URL and exit')
     ap.add_argument('--delay', default=200, type=int, help='minimum time between requests, in ms (default: 200)')
+    ap.add_argument('--extravagant', action='store_true', help='proceed even with expensive query[3]')
     ap.add_argument('query', metavar='QUERY', help='regexp[1], optionally followed by KEY:VALUE filters[2]')
     ap.add_argument('query_tail', metavar='QUERY-TAIL', nargs='*', help=argparse.SUPPRESS)
     ap.epilog = textwrap.dedent('''
@@ -89,6 +90,7 @@ def xmain():
             * path:REGEXP - limit search to paths matching REGEXP
             * filetype:LANGUAGE - limit search to files with extensions used by LANGUAGE:
               c, c++, objc, objc++, perl, python, go, java, ruby, shell, vala, javascript, json
+        [3] https://codesearch.debian.net/faq#speedbump
     ''')
     options = ap.parse_args()
     if options.color == 'auto':
@@ -175,6 +177,18 @@ def wget_events(url):
         exc.msg += f' <{exc.url}>'
         raise
 
+def evade_speedbump(*, query, token):
+    url = f'https://{host}/speedbump'
+    form = dict(q=query, continuation_token=token)
+    form = urllib.parse.urlencode(form).encode()
+    request = urllib.request.Request(url, data=form)
+    try:
+        with url_opener.open(request):
+            return
+    except urllib.error.HTTPError as exc:
+        exc.msg += f' <{exc.url}>'
+        raise
+
 def dcs_error(msg):
     print('DCS error:', msg, file=sys.stderr)
     sys.exit(1)
@@ -224,7 +238,10 @@ def send_query(options):
                 dcs_error('backend server is not available')
             raise NotImplementedError(msg)
         elif tp == 'speedbump':
-            dcs_error('expensive query was stopped; see https://codesearch.debian.net/faq#speedbump')
+            if options.extravagant:
+                evade_speedbump(query=msg['Query'], token=msg['ContinuationToken'])
+            else:
+                dcs_error('expensive query was stopped; see https://codesearch.debian.net/faq#speedbump')
         elif tp == 'default':
             continue
         else:
