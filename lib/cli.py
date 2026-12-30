@@ -260,11 +260,7 @@ def xsplit(regexp, string):
     if prev_end < len(string):
         yield string[prev_end:], False
 
-def compile_query_regexp(query_regexp):
-    def repl(match):
-        (flags, main) = match.groups()
-        return f'{flags or ""}({main})'
-    regexp = re.sub(r'\A([(][?][^)]+[)])?(.*)\Z', repl, query_regexp, flags=re.DOTALL)
+def compile_query_regexp(regexp):
     try:
         return re.compile(regexp)
     except re.error:
